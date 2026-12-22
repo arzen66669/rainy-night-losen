@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>雨夜洛森 游戏</title>
+<meta name="claude:search" content="雨夜洛森：第三人称 3D 便利店喝酒模拟器，赛博朋克、银翼杀手风格。在 2049 年下着雨的大连，操控一位扎麻花辫、穿蓝色卫衣的卡通女孩走进 24 小时便利店，从几千件带真实物理的货架商品里拿酒、结账、坐在雨窗边喝，和仿生人碰杯掷骰子，抓娃娃、冰杯调酒、点唱机换歌，还会遇上停电和共情测试，集齐十二款酒。Rainy cyberpunk convenience store drinking sim with full physics shelves.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#eaf4f8;--dim:#9fb6c2;--cy:#4fdcff;--pk:#ff5a9d;--glass:rgba(5,12,18,.66);--t:"ZCOOL QingKe HuangYou","Microsoft YaHei","PingFang SC",sans-serif;--b:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#04080c;color:var(--ink);font:16px/1.6 var(--b);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+
+#load{position:fixed;inset:0;z-index:9;background:#04080c;display:grid;place-content:center;gap:14px;text-align:center;transition:opacity .9s}
+#load.off{opacity:0;pointer-events:none}
+#load h2{font:400 34px/1.1 var(--t)}
+#load .tr{width:min(300px,70vw);height:3px;background:#14222c;margin:auto;overflow:hidden}
+#bar{height:100%;background:var(--cy);transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
+#loadmsg{color:var(--dim);font-size:14px;max-width:70vw}
+
+#title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:0 clamp(20px,6vw,84px) clamp(64px,13vh,130px);background:linear-gradient(0deg,rgba(3,8,12,.86),rgba(3,8,12,.32) 38%,transparent 62%);opacity:0;pointer-events:none;transition:opacity .8s}
+#title.on{opacity:1;pointer-events:auto}
+#title h1{font:400 clamp(58px,11vw,128px)/.95 var(--t);text-shadow:0 0 34px rgba(80,200,255,.42),0 2px 18px rgba(0,0,0,.7)}
+#title p{max-width:34em;font-size:17px;text-shadow:0 1px 8px #000}
+#title .row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:4px}
+#start{min-height:52px;padding:0 30px;background:var(--pk);color:#1c0410;font:400 25px/1 var(--t);clip-path:polygon(0 0,100% 0,100% 70%,calc(100% - 13px) 100%,0 100%);transition:background .2s}
+#start:hover{background:#ff86b7}
+#title small{color:var(--dim);font-size:13px;line-height:1.5;text-shadow:0 1px 6px #000}
+
+.hud{position:fixed;z-index:3;opacity:0;transition:opacity .5s;pointer-events:none}
+.play .hud{opacity:1}
+.photo .hud,.photo #touch{opacity:0!important}
+#st{left:22px;top:18px;display:grid;gap:5px;min-width:168px;text-shadow:0 1px 5px #000}
+#st .a{display:flex;align-items:baseline;gap:12px}
+#money{font:400 30px/1 var(--t)}
+#owed{color:var(--pk);font-size:14px;font-weight:700}
+#clock{font:400 20px/1 "DotGothic16",Consolas,monospace;color:var(--dim)}
+#alcw{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center;font-size:14px;font-weight:700}
+#alcw i{display:block;height:6px;background:rgba(160,200,220,.2);overflow:hidden}
+#alc{display:block;height:100%;background:#ffb14a;transform-origin:0 0;transform:scaleX(0);transition:transform .5s}
+#alcw.hot #alc{background:var(--pk)}
+#held{font-size:14px;color:var(--ink);min-height:1.6em}
+#held s{text-decoration:none;color:var(--pk);font-weight:700}
+#held u{display:inline-block;width:62px;height:6px;margin-left:6px;background:rgba(160,200,220,.22);text-decoration:none;vertical-align:middle}
+#held u i{display:block;height:100%}
+#tr{right:22px;top:18px;text-align:right;text-shadow:0 1px 5px #000;font-size:14px;color:var(--dim)}
+#tr b{display:block;font:400 26px/1.1 var(--t);color:var(--ink)}
+#dot{left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#eaf8ff;box-shadow:0 0 7px #4fdcff}
+#chgw{left:50%;top:calc(50% + 20px);width:74px;height:4px;margin-left:-37px;overflow:hidden}
+#chg{height:100%;background:var(--pk);transform:scaleX(0);transform-origin:50% 0}
+#prompt{left:50%;top:calc(50% + 46px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;width:min(560px,92vw);font-size:15px;font-weight:700;text-shadow:0 1px 5px #000,0 0 12px #000}
+#prompt .nm{flex-basis:100%;text-align:center;font:400 23px/1.2 var(--t)}
+#prompt em{font-style:normal;color:#ffc46b;font-size:18px}
+kbd{display:inline-block;min-width:25px;padding:0 6px;margin-right:6px;height:24px;line-height:23px;text-align:center;font:700 13px/23px var(--b);color:#06222c;background:var(--cy);clip-path:polygon(0 0,100% 0,100% 72%,calc(100% - 5px) 100%,0 100%);text-shadow:none}
+#say{left:50%;bottom:clamp(60px,11vh,118px);transform:translate(-50%,8px);max-width:min(720px,88vw);padding:11px 20px;background:var(--glass);font-size:18px;line-height:1.55;text-align:center;opacity:0!important;transition:opacity .3s,transform .3s}
+#say.on{opacity:1!important;transform:translate(-50%,0)}
+#say b{color:var(--cy);margin-right:12px;font-weight:700}
+#toast{left:50%;bottom:clamp(20px,4vh,40px);transform:translateX(-50%);font-size:14px;color:var(--dim);text-shadow:0 1px 5px #000;text-align:center;width:88vw;opacity:0!important;transition:opacity .35s}
+#toast.on{opacity:1!important}
+#card{right:22px;top:104px;width:min(330px,80vw);display:grid;grid-template-columns:7px 1fr;background:rgba(5,12,18,.84);opacity:0!important;transform:translateX(26px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#card.on{opacity:1!important;transform:none}
+#card>i{background:var(--c)}
+#card div{padding:15px 18px 17px}
+#card b{display:block;font:400 29px/1.1 var(--t)}
+#card small{color:var(--dim);font-size:13px}
+#card p{margin-top:9px;font-size:15px}
+#card q{display:block;margin-top:7px;quotes:none;font-size:15px;color:#ffd9a8;line-height:1.65}
+#card em{position:absolute;right:14px;top:15px;font:400 17px/1 var(--t);color:var(--dim)}
+
+#idc{position:fixed;z-index:4;left:50%;top:50%;width:min(440px,90vw);transform:translate(-50%,-50%) scale(.96);background:rgba(3,14,20,.9);padding:20px;display:grid;grid-template-columns:150px 1fr;gap:18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#idc.on{opacity:1;transform:translate(-50%,-50%)}
+#idc svg{width:150px;height:150px;display:block;background:#061f29}
+#idc h3{font:400 24px/1.1 var(--t);margin-bottom:8px}
+#idc dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;font-size:15px}
+#idc dt{color:var(--dim)}#idc dd{text-align:right;font-weight:700}
+#idc .r{margin-top:9px;font:400 23px/1.2 var(--t);color:#7affb0;opacity:0}
+#idc.ok .r{opacity:1}
+#idc .ln{animation:sc 1.4s linear infinite}
+@keyframes sc{from{transform:translateY(10px)}to{transform:translateY(138px)}}
+
+#mini{left:50%;bottom:clamp(20px,5vh,52px);transform:translateX(-50%);width:min(560px,92vw);padding:15px 22px 18px;background:rgba(5,12,18,.80);text-align:center;z-index:4;opacity:0!important}
+#mini.on{opacity:1!important;pointer-events:auto}
+#mini b{display:block;font:400 25px/1.2 var(--t)}
+#mini p{min-height:1.6em;color:#d5e6ee}
+#mini .k{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;min-height:44px;margin-top:6px}
+#mini .k button{min-height:44px;padding:0 12px;font-weight:700;font-size:15px}
+#mini .k button:hover{background:rgba(79,220,255,.14)}
+.ga{position:relative;height:20px;margin:10px 0 4px;background:rgba(160,200,220,.18)}
+.ga u{position:absolute;top:0;bottom:0;background:#3dff9a}
+.ga i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 10px #fff}
+.inmini #prompt,.inmini #dot,.inmini #touch{visibility:hidden}
+.touch.inmini #touch{visibility:visible}
+.inmini #say{bottom:auto;top:clamp(76px,15vh,140px)}
+.inmini #toast{bottom:auto;top:clamp(40px,9vh,84px)}
+#exam{position:fixed;z-index:4;left:50%;bottom:clamp(20px,5vh,56px);width:min(800px,94vw);transform:translate(-50%,16px);padding:20px 24px 22px;background:rgba(4,12,18,.86);display:grid;grid-template-columns:118px 1fr;gap:6px 22px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#exam.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#exam svg{width:118px;height:88px;background:#0b0705;align-self:start;margin-top:4px}
+#exam small{color:var(--dim);font-size:13px}
+#exam p{font-size:20px;line-height:1.5}
+#exam .bar{grid-column:1/-1;height:4px;background:rgba(160,200,220,.2);margin:6px 0 4px;overflow:hidden}
+#exam .tm{height:100%;background:#ffae4a;transform-origin:0 0}
+#exam .op{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+#exam .op button{min-height:50px;padding:8px 14px;text-align:left;background:rgba(40,70,86,.5);font-weight:700}
+#exam .op button:hover{background:rgba(79,220,255,.26)}
+
+.panel{position:fixed;inset:0;z-index:7;background:rgba(3,8,12,.80);display:none;overflow:auto;padding:clamp(18px,5vh,56px) clamp(16px,5vw,64px)}
+.panel.on{display:block}
+.panel .in{max-width:1080px;margin:auto}
+.panel header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:20px}
+.panel h2{font:400 44px/1.05 var(--t)}
+.panel header span{color:var(--dim)}
+.panel header button,.go{margin-left:auto;min-height:44px;padding:0 22px;background:var(--cy);color:#04222c;font:400 20px/1 var(--t)}
+#list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px}
+#list li{padding:14px 16px 16px;background:rgba(18,34,44,.72);color:var(--dim);min-height:128px}
+#list li.k{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#0a161e),#0a161e 70%);color:var(--ink)}
+#list b{display:block;font:400 24px/1.15 var(--t)}
+#list small{font-size:13px;color:var(--dim)}
+#list p{margin-top:7px;font-size:14px;line-height:1.6}
+.panel header button+button{margin-left:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px #4b6b7a}
+body.in .panel{padding-top:74px}
+.panel h3{font:400 28px/1.1 var(--t);margin:34px 0 12px}
+.panel h3 span{font-size:18px;color:var(--dim);margin-left:12px}
+.tl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:2px 26px}
+.tl li{padding:9px 0 9px 28px;position:relative;color:var(--ink)}
+.tl li::before{content:"";position:absolute;left:2px;top:15px;width:13px;height:13px;border:2px solid #4b6b7a}
+.tl li.k::before{background:#7affb0;border-color:#7affb0}
+.tl li b{display:block;font-weight:700;line-height:1.45}
+.tl li.k b{color:#7affb0}
+.tl small{color:var(--dim);font-size:13px}
+#human{margin-top:16px;color:#ffd9a8}
+#keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:9px 34px;font-size:16px}
+#keys div{display:flex;gap:12px;align-items:center}
+#keys kbd{margin:0;min-width:62px}
+.set{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+select{font:inherit;min-height:44px;padding:0 12px;background:#0c1c26;color:var(--ink);border:1px solid #2b4958}
+
+#touch{display:none}
+.touch.play #touch{display:block;position:fixed;inset:auto 0 0 0;height:0;z-index:4}
+#stick{position:absolute;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;background:rgba(120,200,230,.13);border:1px solid rgba(140,220,255,.35);touch-action:none}
+#nub{position:absolute;left:38px;top:38px;width:52px;height:52px;border-radius:50%;background:rgba(140,225,255,.55)}
+.tb{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(6,20,28,.62);border:1px solid rgba(140,220,255,.5);font:400 20px/1 var(--t);touch-action:none}
+#bE{right:20px;bottom:104px;background:rgba(79,220,255,.85);color:#04222c}#bF{right:92px;bottom:70px;background:rgba(255,90,157,.85);color:#25040f}#bG{right:20px;bottom:30px}#bJ{right:164px;bottom:26px}#bV{right:92px;bottom:142px;width:52px;height:52px;font-size:17px}#bM{right:20px;bottom:180px;width:52px;height:52px;font-size:16px}#bC{right:164px;bottom:100px;width:52px;height:52px;font-size:16px}
+.touch #say{bottom:190px;font-size:16px}.touch #toast{bottom:166px}
+@media(max-width:640px){#exam{grid-template-columns:72px 1fr;padding:14px 16px;gap:4px 14px}#exam svg{width:72px;height:54px}#exam p{font-size:17px}#exam .op{grid-template-columns:1fr}#exam .op button{min-height:44px}.touch.inmini #mini{bottom:176px}#title p{font-size:16px}#say{font-size:16px}#card{top:92px;right:12px}#st{left:14px;top:12px}#tr{right:14px;top:12px}#idc{grid-template-columns:96px 1fr;gap:14px;padding:16px}#idc svg{width:96px;height:96px}}
+.touch.inmini .tb{visibility:hidden}.touch.inmini #say{bottom:auto;max-width:88vw}.touch.inmini #toast{bottom:auto}.touch .kh{display:none}body:has(#exam.on) #touch{display:none}
+@media(max-height:520px){#mini{width:min(420px,56vw);bottom:8px;padding:7px 14px 8px;background:rgba(5,12,18,.62)}#mini b{font-size:17px;display:inline;margin-right:10px}#mini p{display:inline;font-size:14px}#mini .k{margin-top:3px;min-height:38px}#mini .k button{min-height:38px;font-size:14px}.touch.inmini #mini{bottom:8px}#say{font-size:15px;padding:7px 16px;bottom:52px}.touch #say{bottom:64px;max-width:52vw}.touch #toast{bottom:30px;width:50vw}#toast{bottom:14px}.inmini #say{top:48px;bottom:auto}.inmini #toast{top:16px;bottom:auto;width:50vw}#exam{padding:10px 16px 12px;bottom:8px;grid-template-columns:72px 1fr}#exam svg{width:72px;height:54px}#exam p{font-size:16px}#exam .op button{min-height:42px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="雨夜洛森 3D 游戏画面"></canvas>
+
+<div id="load" role="status"><h2>雨夜洛森</h2><div class="tr"><div id="bar"></div></div><div id="loadmsg">正在加载 3D 引擎</div></div>
+
+<section id="title">
+  <h1>雨夜洛森</h1>
+  <p>大连，2049 年。雨下了四十一天，整条街只剩一家便利店还亮着灯。进去，挑一瓶酒，坐到窗边。</p>
+  <div class="row"><button id="start">进店躲雨</button><small>建议戴耳机，横屏或大窗口游玩。<br>主角已成年。含饮酒情节，未成年人请勿饮酒，喝酒别开车。</small></div>
+</section>
+
+<div class="hud" id="st"><div class="a"><span id="money">¥300</span><span id="clock">23:12</span><span id="owed"></span></div><div id="alcw"><span id="lv">清醒</span><i><span id="alc"></span></i></div><div id="held"></div></div>
+<div class="hud" id="tr"><b id="cnt">0/12</b>夜饮单<br><span class="kh">Tab 查看今晚要做的事 · H 帮助</span></div>
+<div class="hud" id="dot"></div><div class="hud" id="chgw"><div id="chg"></div></div>
+<div class="hud" id="prompt"></div><div class="hud" id="say" aria-live="polite"></div><div class="hud" id="toast" aria-live="polite"></div><div class="hud" id="card"></div>
+<div class="hud" id="phint"></div><div class="hud" id="mini" aria-live="polite"></div>
+
+<div id="exam"><svg viewBox="0 0 118 88" aria-hidden="true"><path d="M6 46Q59-6 112 46Q59 92 6 46Z" fill="#f3dcc4"/><circle cx="59" cy="44" r="29" fill="#8a4a16"/><circle cx="59" cy="44" r="29" fill="none" stroke="#2a1204" stroke-width="4"/><circle class="pu" cx="59" cy="44" r="13" fill="#0a0402"/><circle cx="50" cy="34" r="5" fill="#fff"/><path d="M59 0V14M59 74V88M0 44H14M104 44H118" stroke="#ffae4a" stroke-width="2"/></svg><div><small></small><p></p></div><div class="bar"><div class="tm"></div></div><div class="op"></div></div>
+
+<div id="idc"><svg viewBox="0 0 150 150" aria-hidden="true"><path d="M12 76Q75 14 138 72Q75 132 12 76Z" fill="#eefaff"/><circle cx="75" cy="73" r="33" fill="#6f7784"/><circle cx="75" cy="73" r="33" fill="none" stroke="#1c222c" stroke-width="5"/><circle cx="75" cy="73" r="15" fill="#0b0f15"/><circle cx="64" cy="61" r="7" fill="#fff"/><path d="M10 74Q75 8 142 66" fill="none" stroke="#10141b" stroke-width="7"/><g class="ln"><rect width="150" height="2" fill="#4fdcff"/><rect width="150" height="22" y="-22" fill="#4fdcff" opacity=".16"/></g></svg><div><h3>身份芯片</h3><dl><dt>年龄</dt><dd>26 岁</dd><dt>籍贯</dt><dd>大连 · 沙河口</dd><dt>人类概率</dt><dd>97.3%</dd><dt>情绪残留</dt><dd>偏高</dd></dl><div class="r">已成年，可以购酒</div></div></div>
+
+<section class="panel" id="menu"><div class="in"><header><h2>夜饮单</h2><span id="mcount"></span><button data-close>继续喝</button></header><ul id="list"></ul><h3>今晚的事<span id="gcount"></span></h3><ul class="tl" id="goals"></ul><h3>冰杯特调<span id="xcount"></span></h3><ul class="tl" id="mixes"></ul><p id="human"></p></div></section>
+<section class="panel" id="help"><div class="in"><header><h2>歇一会儿</h2><span>雨还在下</span><button data-close>回到店里</button><button id="bye">回到网站</button></header>
+<div id="keys"><div><kbd>WASD</kbd>走路，Shift 跑，空格跳</div><div><kbd>鼠标</kbd>看四周，滚轮拉远近</div><div><kbd>E</kbd>拿、放、开柜门、结账、坐下、倒进冰杯</div><div><kbd>F</kbd>打开、喝一口、吃一口</div><div><kbd>左键</kbd>手里有东西时按住蓄力，松开扔</div><div><kbd>右键 V</kbd>踢一脚</div><div><kbd>Q</kbd>松手</div><div><kbd>C</kbd>换镜头，坐下后有隔窗镜头</div><div><kbd>Tab</kbd>夜饮单、今晚清单、特调配方</div><div><kbd>1 2 3</kbd>回答巡查员</div><div><kbd>P</kbd>拍照模式，隐藏界面</div><div><kbd>M</kbd>静音</div><div><kbd>G</kbd>鼠标锁不住时，用它蓄力扔</div></div>
+<div class="set"><label for="q">画质</label><select id="q"><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><span style="color:var(--dim)">卡顿时会自动降低清晰度</span></div></div></section>
+
+<div id="touch"><div id="stick"><div id="nub"></div></div><button class="tb" id="bE">用</button><button class="tb" id="bF">喝</button><button class="tb" id="bG">扔</button><button class="tb" id="bJ">跳</button><button class="tb" id="bV">踢</button><button class="tb" id="bM">酒单</button><button class="tb" id="bC">镜头</button></div>
+
+<script>
+// 嵌在网站里时，告诉外层：加载好了、正在玩、停下来了、要离开
+{ const inside = parent !== window, tell = m => inside && parent.postMessage(m, '*'), b = document.body; let last = '';
+  document.getElementById('bye').hidden = inside; b.classList.toggle('in', inside); document.getElementById('bye').onclick = () => inside ? tell('losen:exit') : (location.href = 'index.html');
+  const see = () => { if (last === '' && document.getElementById('title').classList.contains('on')) { last = 'up'; tell('losen:up'); }
+    const free = document.pointerLockElement || b.classList.contains('nolock') || b.classList.contains('touch'), m = b.classList.contains('play') && !document.querySelector('.panel.on') && free ? 'run' : 'rest';
+    if (last && m !== last && !(last === 'up' && m === 'rest')) { last = m; tell('losen:' + m); } };
+  new MutationObserver(see).observe(b, { attributes: true, subtree: true, attributeFilter: ['class'] }); document.addEventListener('pointerlockchange', see);
+  addEventListener('message', e => { if (inside && e.source === parent && e.data === 'losen:go') document.getElementById('start').dispatchEvent(new Event('go')); }); }
+</script>
+<script type="module">
+import('./js/main.js').catch(e => { document.getElementById('loadmsg').textContent = '没能加载：' + e.message + '。检查网络后刷新页面再试。'; });
+</script>
+</body>
+</html>

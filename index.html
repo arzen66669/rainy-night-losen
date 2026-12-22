@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>雨夜洛森</title>
+<meta name="claude:search" content="雨夜洛森：3D 便利店喝酒模拟器的官方网站，赛博朋克、银翼杀手风格，打开就能在浏览器里玩。首页有玩法图集、十二款酒的货架、角色介绍、能现场试听的点唱机和操作说明，点「进店躲雨」全屏进入游戏。深夜蓝底、霓虹粉和便利店招牌蓝。Game website and playable rainy cyberpunk convenience store drinking sim.">
+<meta name="description" content="大连，2049 年。雨下了四十一天，整条街只剩一家便利店还亮着灯。在浏览器里玩的 3D 便利店喝酒模拟器。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b13;--ink:#eaf3f8;--dim:#a3b7c4;--blue:#0b46bd;--pk:#ff5a9d;--cy:#62dcff;--t:"ZCOOL QingKe HuangYou","Microsoft YaHei","PingFang SC",sans-serif;--b:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;--g:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--b);overflow-x:clip}
+body.lock{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;background:var(--pk);color:#2a0415;font:400 25px/1 var(--t);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.go:hover{background:#ff7db3}
+.alt{min-height:56px;padding:0 20px;font-weight:700;border:2px solid rgba(234,243,248,.5)}
+.alt:hover,.alt[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+
+/* 顶栏 */
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 26px;min-height:60px;padding:0 var(--g);background:var(--bg)}
+nav b{font:400 25px/1 var(--t);margin-right:auto;white-space:nowrap}
+nav b a{text-decoration:none;display:block;padding:11px 0}
+nav .l{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav .l a{flex:none;padding:12px 11px;text-decoration:none;color:var(--dim);font-size:15px}
+nav .l a:hover{color:var(--ink)}
+nav .go{min-height:44px;padding:0 18px;font-size:20px;flex:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+
+/* 首屏 */
+.hero{position:relative;height:clamp(560px,calc(100svh - 60px),980px);display:flex;align-items:flex-end;overflow:hidden}
+.hero img,.hero canvas,.end img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:73% 40%}
+.hero::after,.end::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050b13 4%,rgba(5,11,19,.72) 26%,rgba(5,11,19,0) 58%)}
+.hero .in{position:relative;z-index:2;padding:0 var(--g) clamp(26px,5vh,58px);max-width:900px}
+.hero h1{font-size:clamp(66px,12vw,148px);line-height:.95;text-shadow:0 0 34px rgba(98,220,255,.4)}
+.hero p{font-size:clamp(17px,1.5vw,20px);max-width:31em;margin:14px 0 22px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{display:block;margin-top:15px;color:var(--dim);font-size:14px}
+
+/* 店招式的分区标题 */
+.sign{background:var(--blue);border-bottom:7px solid #fff;box-shadow:0 7px 0 var(--pk);margin-bottom:7px;padding:17px var(--g) 15px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px}
+.sign h2{font-size:clamp(34px,4.4vw,52px)}
+.sign p{color:#d6e4ff}
+
+/* 玩法图集 */
+.do{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;background:#000}
+.do figure{position:relative;grid-column:span 4;height:clamp(270px,27vw,440px);overflow:hidden}
+.do .w8{grid-column:span 8}.do .w6{grid-column:span 6}
+.do .big{height:clamp(330px,37vw,600px)}
+.do img{width:100%;height:100%;object-fit:cover}
+.do figcaption{position:absolute;inset:auto 0 0;padding:78px clamp(16px,2vw,30px) 18px;background:linear-gradient(0deg,rgba(3,8,14,.94) 20%,rgba(3,8,14,.68) 62%,rgba(3,8,14,0));line-height:1.6}
+.do h3{font-size:clamp(25px,2.3vw,34px);margin-bottom:5px}
+.do figcaption p{max-width:36em}
+
+/* 货架 */
+.shelf{list-style:none;padding:26px 0 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));background:linear-gradient(180deg,#0f2436,#0a1826 60%)}
+.shelf li{display:flex;flex-direction:column;justify-content:flex-end}
+.shelf button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;padding:12px 0 0;position:relative}
+.shelf img{height:clamp(200px,23vw,350px);width:100%;object-fit:contain;object-position:50% 100%}
+.shelf button:hover img{transform:translateY(-6px)}
+.shelf button[aria-pressed=true]{background:linear-gradient(0deg,rgba(98,220,255,.5),rgba(98,220,255,0) 82%)}
+.shelf span{width:100%;border-top:5px solid #fff;background:#dfe7ec;color:#0c1822;padding:7px 2px 8px;font-size:13px;line-height:1.35;font-weight:700;text-align:center}
+.shelf i{display:block;font:400 22px/1 var(--t);color:#c4123f}
+.shelf .had::before{content:"喝过";position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;background:var(--pk);color:#2a0415;font-size:13px;font-weight:700;line-height:1;padding:5px 8px}
+#pick{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:10px clamp(24px,5vw,80px);padding:34px var(--g) 46px;background:#0a1826;min-height:218px}
+#pick h3{font-size:clamp(34px,4vw,54px)}
+#pick div p{color:var(--dim)}
+#pick .n{font-size:clamp(18px,1.7vw,22px);line-height:1.6}
+#pick q{display:block;margin-top:10px;text-indent:-.5em;color:#ffc9de;quotes:"「" "」"}
+.tip{padding:20px var(--g);background:var(--pk);color:#2a0415;font-weight:700}
+
+/* 人物 */
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#000}
+.who figure{background:#0a1826;display:flex;flex-direction:column}
+.who img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.who figcaption{padding:18px clamp(14px,1.6vw,26px) 26px}
+.who h3{font-size:clamp(27px,2.5vw,36px);margin-bottom:6px}
+.who q{display:block;margin-top:8px;color:var(--cy);quotes:"「" "」"}
+
+/* 点唱机 */
+.juke{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:#07131f}
+.juke>img{width:100%;height:100%;min-height:340px;object-fit:cover;object-position:52% 50%}
+.juke .p{padding:clamp(26px,4vw,58px) var(--g) clamp(30px,4vw,58px) clamp(20px,4vw,58px)}
+.juke ul{list-style:none;padding:0;margin:20px 0 18px}
+.juke li button{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;width:100%;min-height:52px;padding:11px 14px;text-align:left;border-top:1px solid #21405a}
+.juke li:last-child button{border-bottom:1px solid #21405a}
+.juke li b{font:400 24px/1.2 var(--t)}
+.juke li small{color:var(--dim);font-size:14px}
+.juke li button:hover{background:#0f2436}
+.juke li button[aria-pressed=true]{background:var(--blue)}
+.juke li button[aria-pressed=true] small{color:#d6e4ff}
+#eq{display:block;width:100%;height:76px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:16px}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+.ctl label span{flex:none}
+.ctl output{flex:none;width:3em;color:var(--pk);font-weight:700}
+input[type=range]{flex:1;height:44px;accent-color:var(--pk);cursor:pointer}
+.ctl .go{min-height:48px;padding:0 24px;font-size:22px}
+.ctl .alt{min-height:48px}
+
+/* 操作 */
+.how{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px clamp(30px,6vw,96px);padding:clamp(30px,4vw,60px) var(--g) clamp(40px,5vw,76px)}
+.how dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 20px;align-items:center}
+.how dt{display:flex;gap:5px}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;background:var(--cy);color:#04202b;font:700 15px/1 var(--b);clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.how h3{font-size:28px;margin-bottom:16px}
+.how .qa h4{font-size:17px;margin:0 0 2px}
+.how .qa p{color:var(--dim);margin-bottom:16px;max-width:38em}
+
+/* 收尾 */
+.end{position:relative;min-height:clamp(420px,46vw,640px);display:flex;align-items:flex-end;overflow:hidden}
+.end img{object-position:50% 30%}
+.end div{position:relative;z-index:1;padding:0 var(--g) 44px}
+.end h2{font-size:clamp(38px,5.4vw,68px);margin-bottom:18px}
+footer{padding:26px var(--g) 46px;color:var(--dim);font-size:14px;display:grid;gap:6px}
+
+/* 游戏层 */
+#play{position:fixed;inset:0;z-index:20;background:#04080c;display:none}
+#play.on{display:block}
+#play iframe{border:0;width:100%;height:100%;display:block}
+#play .bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:1}
+#play.run .bar{display:none}
+#play .bar button{min-height:44px;padding:0 16px;background:rgba(5,14,22,.86);font-weight:700;font-size:15px;white-space:nowrap}
+#play .bar button:hover{color:var(--cy)}
+#slow{position:absolute;left:0;right:0;bottom:12%;text-align:center;padding:0 20px}
+#slow[hidden]{display:none}
+
+@media(max-width:980px){
+nav{flex-wrap:wrap;padding-top:8px;gap:0 14px}nav .l{order:3;width:100%;margin:0 -11px}html{scroll-padding-top:104px}.hero{height:clamp(540px,calc(100svh - 104px),900px)}
+.do .big.w8,.do .w6{grid-column:span 12}.do figure{grid-column:span 6}.do .big:not(.w8){height:clamp(270px,27vw,440px)}
+.shelf{grid-template-columns:repeat(6,minmax(0,1fr))}.shelf img{height:auto;width:min(100%,118px);aspect-ratio:240/640;object-fit:cover}.shelf li:nth-child(-n+6) img{aspect-ratio:240/490}
+.shelf span{display:flex;flex-direction:column;justify-content:space-between;min-height:80px}
+.who{grid-template-columns:repeat(2,minmax(0,1fr))}
+.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.juke{grid-template-columns:minmax(0,1fr)}.juke>img{height:300px;min-height:0}.juke .p{padding-left:var(--g)}#pick{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.do figure,.do .big{grid-column:span 12!important;height:300px}.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.shelf li:nth-child(-n+4) img{aspect-ratio:240/360}.shelf li:nth-child(n+5):nth-child(-n+8) img{aspect-ratio:240/490}.hero .go{flex:1 1 100%}.hero .alt{flex:1 1 100%}.who figcaption{padding:14px 12px 20px;font-size:15px;line-height:1.6}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shelf button:hover img{transform:none}}
+</style>
+</head>
+<body>
+<nav aria-label="网站导航"><b><a href="#top">雨夜洛森</a></b><div class="l"><a href="#do">玩法</a><a href="#drinks">夜饮单</a><a href="#who">店里的人</a><a href="#juke">点唱机</a><a href="#how">怎么玩</a></div><a class="go" href="#play" data-play>进店</a></nav>
+
+<main id="top">
+<section class="hero">
+  <img src="img/hero.webp" alt="隔着挂满雨珠的玻璃窗，扎麻花辫的女孩坐在便利店吧台边，旁边是戴礼帽的老周" fetchpriority="high">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="in">
+    <h1>雨夜洛森</h1>
+    <p>大连，2049 年。雨下了四十一天，整条街只剩一家便利店还亮着灯。进去，挑一瓶酒，坐到窗边。</p>
+    <div class="row"><a class="go" href="#play" data-play id="start">进店躲雨</a><button class="alt" id="snd" aria-pressed="false">先听听雨声</button></div>
+    <small id="prog">在浏览器里直接玩，不用下载。含饮酒情节，未成年人请勿饮酒。</small>
+  </div>
+</section>
+
+<section id="do">
+  <header class="sign"><h2>今晚店里能做的事</h2><p>第三人称，想先做哪件都行</p></header>
+  <div class="do">
+    <figure class="big w8"><img src="img/bar.webp" alt="女孩和老周并排坐在窗边吧台，窗外是粉色霓虹和雨" loading="lazy"><figcaption><h3>坐到窗边喝一杯</h3><p>挑好酒去结账，扫过身份芯片，找个高脚凳坐下。按 C 换镜头，能隔着雨窗看见自己。</p></figcaption></figure>
+    <figure class="big"><img src="img/pour.webp" alt="把一罐樱桃酒倒进吧台上的冰杯" loading="lazy" style="object-position:48% 50%"><figcaption><h3>冰杯调酒</h3><p>¥3 一个冰杯，最多倒三份。有名字的配方一共十一种，剩下的后果自负。</p></figcaption></figure>
+    <figure><img src="img/claw.webp" alt="霓虹灯管包边的抓娃娃机，里面堆满公仔" loading="lazy" style="object-position:56% 50%"><figcaption><h3>抓娃娃</h3><p>¥5 一次，爪子会晃。抓到的公仔可以抱着走。</p></figcaption></figure>
+    <figure><img src="img/dice.webp" alt="吧台上的骰盘，三颗发蓝光的骰子和三颗白骰子" loading="lazy" style="object-position:62% 50%"><figcaption><h3>和老周掷骰子</h3><p>三颗骰子比大小。输了可以喝一口，重掷一次。</p></figcaption></figure>
+    <figure><img src="img/breaker.webp" alt="手电光圈照着配电箱上的三个红色电闸" loading="lazy" style="object-position:66% 50%"><figcaption><h3>停电</h3><p>打着手电找到配电箱，把三个电闸依次推上去。</p></figcaption></figure>
+    <figure class="w6"><img src="img/aisle.webp" alt="摆满商品的货架、冷柜和收银台" loading="lazy"><figcaption><h3>把货架弄乱</h3><p>约五千件商品，每件都能拿起来、扔出去、踢飞。玻璃瓶会碎，地上会留水渍。</p></figcaption></figure>
+    <figure class="w6"><img src="img/exam.webp" alt="隔着雨窗，黑衣巡查员站在女孩身边" loading="lazy"><figcaption><h3>共情测试</h3><p>坐久了，巡查员会走到你旁边问五道题，最后告诉你，你有多大概率是人类。</p></figcaption></figure>
+  </div>
+</section>
+
+<section id="drinks">
+  <header class="sign"><h2>夜饮单</h2><p id="had">十二款酒，点一瓶看看</p></header>
+  <ul class="shelf" id="shelf"></ul>
+  <div id="pick" aria-live="polite"></div>
+  <p class="tip">十二款全部喝过一遍，雨就会停。</p>
+</section>
+
+<section id="who">
+  <header class="sign"><h2>店里的人</h2><p>不一定都是人</p></header>
+  <div class="who">
+    <figure><img src="img/p-her.webp" alt="黑发麻花辫、灰色眼睛、穿水洗蓝卫衣的女孩拿着酒瓶" loading="lazy"><figcaption><h3>她</h3><p>26 岁，沙河口人。身份芯片上写着：人类概率 97.3%，情绪残留偏高。</p><q>玻璃上的每一颗水珠里，都装着一整条街。</q></figcaption></figure>
+    <figure><img src="img/p-zhou.webp" alt="戴礼帽、橙色目镜、棕色大衣的老周" loading="lazy"><figcaption><h3>老周</h3><p>每晚坐在靠左的位子，手边放着骰盘。</p><q>坐。这几个位子是留给不想回家的人的。</q></figcaption></figure>
+    <figure><img src="img/p-clerk.webp" alt="方形屏幕脸、穿蓝白条制服的机器人店员" loading="lazy"><figcaption><h3>小森 R-7</h3><p>店员，仿生人。停电的时候只剩百分之九的电。</p><q>酒类要先扫一下身份芯片。请看这里，别眨眼。</q></figcaption></figure>
+    <figure><img src="img/p-insp.webp" alt="黑大衣、青色目镜的巡查员" loading="lazy"><figcaption><h3>巡查员</h3><p>记忆警察，滨城分局。</p><q>例行检查。别紧张，看着玻璃就好。</q></figcaption></figure>
+  </div>
+</section>
+
+<section id="juke">
+  <header class="sign"><h2>点唱机</h2><p>四首曲子，都是浏览器现场合成的</p></header>
+  <div class="juke">
+    <img src="img/juke.webp" alt="店最里面，发着绿色和蓝色霓虹光的拱形点唱机" loading="lazy">
+    <div class="p">
+      <p>拖一下滑块，听听喝多了的店里是什么声音。</p>
+      <ul id="tracks"></ul>
+      <canvas id="eq" aria-hidden="true"></canvas>
+      <div class="ctl"><button class="go" id="pp">播放</button><button class="alt" id="io" aria-pressed="false">站到街上听</button><label for="dr"><span>喝了多少</span><input type="range" id="dr" min="0" max="100" value="0"><output id="drv" for="dr">清醒</output></label></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <header class="sign"><h2>怎么玩</h2><p>建议用电脑，戴耳机</p></header>
+  <div class="how">
+    <div><h3>按键</h3><dl>
+      <dt><kbd>WASD</kbd></dt><dd>走路，按住 Shift 跑，空格跳</dd>
+      <dt><kbd>鼠标</kbd></dt><dd>看四周，滚轮拉远近</dd>
+      <dt><kbd>E</kbd></dt><dd>拿、放、开柜门、结账、坐下、倒进冰杯</dd>
+      <dt><kbd>F</kbd></dt><dd>打开，喝一口</dd>
+      <dt><kbd>左键</kbd><kbd>G</kbd></dt><dd>按住蓄力，松开扔出去</dd>
+      <dt><kbd>右键</kbd><kbd>V</kbd></dt><dd>踢一脚</dd>
+      <dt><kbd>C</kbd></dt><dd>换镜头</dd>
+      <dt><kbd>Tab</kbd></dt><dd>夜饮单和今晚清单</dd>
+      <dt><kbd>P</kbd></dt><dd>拍照模式</dd>
+      <dt><kbd>H</kbd></dt><dd>帮助、画质、回到网站</dd>
+    </dl></div>
+    <div class="qa"><h3>开门前先说几句</h3>
+      <h4>需要什么设备</h4><p>支持 WebGL2 的浏览器，最新版的 Chrome 或 Edge 都可以。带独立显卡的电脑画面最好。</p>
+      <h4>手机能玩吗</h4><p>可以，屏幕上有摇杆和按钮，画质会自动降一档。横过来更舒服。</p>
+      <h4>有点卡</h4><p>游戏里按 H，把画质调到中或低。卡顿时清晰度也会自动降。</p>
+      <h4>进度存在哪里</h4><p>喝过的酒、清单和配方存在你这个浏览器里，换设备会从头开始。</p>
+    </div>
+  </div>
+</section>
+
+<section class="end"><img src="img/street.webp" alt="雨夜的斑马线对面，便利店的招牌亮着" loading="lazy"><div><h2>店还开着</h2><a class="go" href="#play" data-play>进店躲雨</a></div></section>
+</main>
+<footer><p>洛森、店里的商品和人物都是虚构的，和现实中的品牌无关。主角已成年。</p><p>未成年人请勿饮酒，喝酒别开车。</p><p>窗外开过的 201 路，照着大连街头 1935 至 1938 年造的老电车做的。</p></footer>
+
+<div id="play" role="dialog" aria-modal="true" aria-label="雨夜洛森 游戏"><div class="bar"><button id="back">回到网站</button><button id="full">全屏</button></div><p id="slow" hidden>游戏还没打开。<a href="play.html">单独打开游戏页</a></p></div>
+
+<script type="module">
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const D = [
+['tiger','老虎滩拉格','Tiger Beach Lager',4.3,8,'清脆，便宜，像夏天的一巴掌。','小时候的老虎滩真有老虎吗？没人记得了，记忆诊所说要加钱。'],
+['fujia','傅家庄小麦','Fujia Wheat',4.8,12,'香蕉、丁香、海边的下午三点。','有人在沙滩上写过我的名字，潮水没给面子。'],
+['reef','黑礁世涛','Black Reef Stout',6.8,14,'烤麦、海盐、一点点铁锈味。','黑石礁的礁石退潮时才露出来。人也是。'],
+['highball','霓虹嗨棒','Neon Highball',9,15,'气泡先到，后悔后到。','街上的灯牌坏了三个月，只剩「欢」字还亮着。'],
+['xinghai','星海原浆','Xinghai Raw',5,16,'浑浊，酵母香，喝的是时间。','星海广场的海风能把人吹醒，可惜今晚只有雨。'],
+['tram201','201 路末班黑啤','Last Tram Dunkel',5.6,18,'焦糖、黑面包，最后一站的甜。','23:50 的末班车，司机认识每一个不想回家的人。'],
+['cherry','大樱桃酒','Cherry Cup',12,19,'甜得像有人在哄你。','六月的樱桃一箱一箱寄出去，收件人后来搬走了。'],
+['synth','合成乙醇 No.9','Synth-9',30,24,'没有年份，没有产地，没有昨天。','仿生人最爱喝这个。尝起来……像别人的梦。'],
+['umeshu','海雾梅酒','Sea Fog Umeshu',11,32,'酸甜之间有一层雾。','四月的海雾会把整座城市吞掉，那几天没人问我去哪了。'],
+['sake','旅顺口纯米','Port Arthur Junmai',15,38,'梨皮、白米、冷下来的军港。','军港之夜静悄悄。现在连海浪都是付费音源。'],
+['baijiu','老滨城 52°','Old Harbor 52',52,46,'一条火线，从喉咙到脚跟。','我爸说过，喝完这个就别谈感情了，直接谈海鲜。'],
+['whisky','泥洼桥单一麦芽','Niwa Bridge 12Y',43,88,'泥煤、皮革、旧雨衣。','便宜的记忆是租来的，这瓶的十二年是真的。']];
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// —— 夜饮单：读游戏存在本机的进度
+let cur = 'tram201';
+const had = () => { try { const a = JSON.parse(localStorage.getItem('losen-tasted') || '[]'); return D.map(d => d[0]).filter(i => a.includes(i)); } catch { return []; } };
+function shelf() {
+  const h = had();
+  $('shelf').innerHTML = D.map(d => `<li><button id="d-${d[0]}" data-d="${d[0]}" class="${h.includes(d[0]) ? 'had' : ''}" aria-pressed="${d[0] === cur}"><img src="img/d-${d[0]}.webp" alt="" loading="lazy" width="240" height="640"><span>${esc(d[1])}<i>¥${d[4]}</i></span></button></li>`).join('');
+  $('had').textContent = h.length ? `你喝过 ${h.length} 款，还差 ${12 - h.length} 款` : '十二款酒，点一瓶看看';
+  if (h.length === 12) $('had').textContent = '十二款都喝过了';
+  $('prog').textContent = h.length ? `上次喝到第 ${h.length} 款，进度还在。未成年人请勿饮酒。` : '在浏览器里直接玩，不用下载。含饮酒情节，未成年人请勿饮酒。';
+}
+function pick(id) {
+  cur = id; const d = D.find(q => q[0] === id);
+  document.querySelectorAll('#shelf button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === id));
+  $('pick').innerHTML = `<div><h3>${esc(d[1])}</h3><p>${esc(d[2])}</p><p>酒精度 ${d[3]}%，¥${d[4]}</p></div><div class="n">${esc(d[5])}<q>${esc(d[6])}</q></div>`;
+}
+$('shelf').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.d); };
+shelf(); pick(cur);
+
+// —— 声音：和游戏用同一套现场合成的引擎
+const T = [['rain', '雨中的 0411', '合成器慢板'], ['blues', '末班车蓝调', '黑色爵士'], ['wave', '星海大道 2049', '合成器浪潮'], ['frost', '冷柜之歌', '钢琴与环境']];
+let A = null, on = false, trk = 'rain', out = false, an = null, tick = 0;
+$('tracks').innerHTML = T.map(t => `<li><button id="t-${t[0]}" data-t="${t[0]}" aria-pressed="false"><b>${t[1]}</b><small>${t[2]}</small></button></li>`).join('');
+function face() {
+  $('pp').textContent = on ? '停' : '播放'; $('snd').textContent = on ? '关掉声音' : '先听听雨声'; $('snd').setAttribute('aria-pressed', on);
+  document.querySelectorAll('#tracks button').forEach(b => b.setAttribute('aria-pressed', on && b.dataset.t === trk));
+  $('io').textContent = out ? '回到店里听' : '站到街上听'; $('io').setAttribute('aria-pressed', out);
+  const v = +$('dr').value; $('drv').textContent = v < 12 ? '清醒' : v < 40 ? '微醺' : v < 75 ? '上头' : '断片';
+}
+const feed = () => A?.update(out ? 0 : 1, +$('dr').value / 100, 1, out ? 0 : 1, 1);
+async function sound(want, id) {
+  if (want && !A) {
+    try { const { createAudio } = await import('./js/audio.js'); A = createAudio(); A.start(); if (!A.music) throw 0; an = A.music.level.context.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .8; A.music.level.connect(an); }
+    catch { A = null; $('pp').textContent = '这个浏览器放不了声音'; return; }
+    on = true; tick = setInterval(feed, 120); feed();
+  } else if (A && want !== on) { A.mute(); on = want; }
+  if (id && id !== trk) { trk = id; A?.music.play(id); }
+  face(); if (on) draw();
+}
+$('snd').onclick = $('pp').onclick = () => sound(!on);
+$('tracks').onclick = e => { const b = e.target.closest('button'); if (b) sound(true, b.dataset.t); };
+$('io').onclick = () => { out = !out; feed(); face(); if (!on) sound(true); };
+$('dr').oninput = () => { feed(); face(); };
+const eq = $('eq'), ex = eq.getContext('2d'); let bins = new Uint8Array(256), run = false;
+function draw() { if (run) return; run = true; const f = () => {
+  const w = eq.clientWidth, h = eq.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (eq.width !== w * r | 0) { eq.width = w * r; eq.height = h * r; } ex.setTransform(r, 0, 0, r, 0, 0); ex.clearRect(0, 0, w, h);
+  if (on && an) an.getByteFrequencyData(bins); else bins.fill(0);
+  const n = Math.max(16, w / 13 | 0); for (let i = 0; i < n; i++) { const v = bins[Math.floor(Math.pow(i / n, 1.7) * 150) + 1] / 255, y = Math.max(3, v * h); ex.fillStyle = v > .62 ? '#ff5a9d' : '#62dcff'; ex.fillRect(i * w / n, h - y, w / n - 4, y); }
+  if (on) requestAnimationFrame(f); else run = false; }; f(); }
+face(); draw();
+
+// —— 首屏的雨
+{ const c = $('rain'), x = c.getContext('2d'); let see = true, l = 0; const R = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: .4 + Math.random() * .6 }));
+  const f = t => { const d = Math.min(.05, (t - l) / 1000); l = t; const w = c.clientWidth, h = c.clientHeight; if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; x.clearRect(0, 0, w, h);
+    for (const p of R) { p.y += d * (1.1 + p.z); if (p.y > 1.1) { p.y = -.1; p.x = Math.random(); } x.strokeStyle = `rgba(190,225,255,${.10 + p.z * .16})`; x.lineWidth = p.z * 1.4; x.beginPath(); x.moveTo(p.x * w, p.y * h); x.lineTo(p.x * w - 3 * p.z, p.y * h + 26 * p.z + 8); x.stroke(); }
+    if (see && !still) requestAnimationFrame(f); };
+  const io = new IntersectionObserver(e => { const v = e[0].isIntersecting && !document.body.classList.contains('lock'); if (v && !see) { see = true; requestAnimationFrame(f); } else see = v; }); io.observe(c); requestAnimationFrame(f); }
+
+// —— 进店：游戏在自己的页面里跑，关掉就释放显卡
+const box = $('play'); let fr = null, slow = 0, from = null;
+function enter() {
+  if (fr) return; if (on) sound(false); fr = document.createElement('iframe'); fr.src = 'play.html'; fr.title = '雨夜洛森'; fr.allow = 'autoplay; fullscreen; gamepad';
+  box.classList.remove('run'); $('slow').hidden = true; box.prepend(fr); box.classList.add('on'); document.body.classList.add('lock'); fr.onload = () => fr?.contentWindow?.focus(); slow = setTimeout(() => { $('slow').hidden = false; }, 25000);
+}
+function leave() {
+  if (!fr) return; clearTimeout(slow); fr.remove(); fr = null; box.classList.remove('on', 'run'); document.body.classList.remove('lock'); if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+  if (location.hash === '#play') history.replaceState(null, '', '#top'); shelf(); from?.focus({ preventScroll: true }); from = null;
+}
+document.querySelectorAll('[data-play]').forEach(a => a.onclick = e => { e.preventDefault(); from = a; location.hash = 'play'; enter(); });
+$('back').onclick = leave; $('full').hidden = !document.fullscreenEnabled;
+$('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen?.())?.catch?.(() => { }); fr?.contentWindow?.focus(); };
+addEventListener('hashchange', () => location.hash === '#play' ? enter() : leave());
+addEventListener('message', e => { if (!fr || e.source !== fr.contentWindow) return; const m = e.data; if (m === 'losen:up') { clearTimeout(slow); $('slow').hidden = true; if (from) fr.contentWindow.postMessage('losen:go', '*'); } else if (m === 'losen:run') box.classList.add('run'); else if (m === 'losen:rest') box.classList.remove('run'); else if (m === 'losen:exit') leave(); });
+if (location.hash === '#play') enter();
+</script>
+</body>
+</html>
